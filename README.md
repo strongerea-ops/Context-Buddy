@@ -8,6 +8,13 @@
 
 A **standalone, zero-dependency Antigravity Sidecar Plugin** that visualizes live **Context Memory Usage** with **Happy** — a hand-drawn Thai Tabby cat wearing a blue fish-tag collar — alongside a **50/50 Quota Usage** dashboard featuring hand-drawn **ceramic cat food bowls**.
 
+<p align="center">
+  <img src="./docs/demo.gif" alt="Context Buddy Live Demo — Happy running, grooming, sleeping with z Z Z, wrap-around playground, and ceramic food bowl Quota Usage" width="340" />
+</p>
+<p align="center">
+  <em>Live side-pane preview (Reminder pastel mode): 6-frame running cycle, wrap-around playground, lifelike grooming &amp; sleeping <code>z Z Z</code>, 5-category breakdown, and ceramic food bowl quota meters.</em>
+</p>
+
 ---
 
 ## Quick Install (Copy & Paste)
@@ -211,6 +218,9 @@ Model capacity is inferred automatically (`1M` default, `200K` for Claude/200K m
 ```text
 .
 ├── install.mjs                            # One-line standalone remote & local ESM installer (copy-paste URL target)
+├── docs/
+│   ├── demo.gif                           # Animated README demo preview
+│   └── preview.png                        # High-resolution static screenshot
 ├── plugin/
 │   ├── plugin.json                        # Antigravity plugin manifest ("name": "context-buddy")
 │   ├── assets/logo.svg                    # Hand-crafted Happy icon
