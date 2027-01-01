@@ -1,0 +1,12 @@
+{
+  "name": "context-buddy",
+  "displayName": "Context Buddy",
+  "description": "Live 4-level Context Memory Usage sidecar featuring Happy the tabby cat (11 animations scaling every 10%) alongside a 50/50 Quota Usage dashboard.",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Check Happy's current Context Memory level and advise if I should run /handoff",
+    "Inspect my current Context Memory breakdown and suggest ways to keep context lean",
+    "Prepare a /handoff packet before reaching the 60% orange threshold"
+  ]
+}

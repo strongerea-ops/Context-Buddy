@@ -1,0 +1,22 @@
+# Secrets & local environment
+.env
+.env.*
+
+# Local workflow, backups, and private artifacts (not uploaded to public GitHub repo)
+backup/
+.agents/
+.agents/ck/last_alert.log
+.agents/ck/*.lock
+AGENTS.md
+artifacts/
+manual/
+Ref/
+New folder/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+tmp-test-install/

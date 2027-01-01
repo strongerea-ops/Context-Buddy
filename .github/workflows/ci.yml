@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Syntax check ESM and browser scripts
+        run: |
+          node --check install.mjs
+          node --check plugin/sidecars/context_buddy/main.mjs
+          node --check plugin/sidecars/context_buddy/meter_core.mjs
+          node --check plugin/sidecars/context_buddy/app.js
+          node --check scripts/install.mjs
+
+      - name: Run plugin core unit tests
+        run: node --test plugin/sidecars/context_buddy/meter_core.test.mjs
+
+      - name: Run installer unit and safety tests
+        run: node --test scripts/install.test.mjs
+
+      - name: Verify UTF-8 without BOM across plugin and scripts
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const path = require('node:path');
+            function walk(dir) {
+              let out = [];
+              for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+                const p = path.join(dir, ent.name);
+                if (ent.isDirectory()) out = out.concat(walk(p));
+                else out.push(p);
+              }
+              return out;
+            }
+            const files = ['install.mjs', ...walk('plugin'), ...walk('scripts')].filter((f) => !/\.(png|wav|mp3|ogg)$/i.test(f));
+            const bad = [];
+            for (const f of files) {
+              const buf = fs.readFileSync(f);
+              if (buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) {
+                bad.push(f);
+              }
+            }
+            if (bad.length > 0) {
+              console.error('UTF-8 BOM detected in:', bad.join(', '));
+              process.exit(1);
+            }
+            console.log('UTF-8 no-BOM check passed for ' + files.length + ' files.');
+          "
+
+      - name: Smoke-test CLI install, update, and uninstall
+        run: |
+          node -e "
+            const { execFileSync } = require('node:child_process');
+            const fs = require('node:fs');
+            const os = require('node:os');
+            const path = require('node:path');
+            const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cb-ci-smoke-'));
+            const dest = path.join(tmp, 'context-buddy');
+            try {
+              execFileSync(process.execPath, ['scripts/install.mjs', '--lang', 'th', '--dest', dest], { stdio: 'inherit' });
+              const cfg1 = JSON.parse(fs.readFileSync(path.join(dest, 'ui_config.json'), 'utf8'));
+              if (cfg1.language !== 'th') throw new Error('Expected language=th');
+              execFileSync(process.execPath, ['scripts/install.mjs', '--dest', dest], { stdio: 'inherit' });
+              const cfg2 = JSON.parse(fs.readFileSync(path.join(dest, 'ui_config.json'), 'utf8'));
+              if (cfg2.language !== 'th') throw new Error('Expected preserved language=th');
+              execFileSync(process.execPath, ['scripts/install.mjs', '--lang', 'en', '--dest', dest], { stdio: 'inherit' });
+              const cfg3 = JSON.parse(fs.readFileSync(path.join(dest, 'ui_config.json'), 'utf8'));
+              if (cfg3.language !== 'en') throw new Error('Expected updated language=en');
+              execFileSync(process.execPath, ['scripts/install.mjs', '--uninstall', '--dest', dest], { stdio: 'inherit' });
+              if (fs.existsSync(dest)) throw new Error('Expected dest to be removed after --uninstall');
+              console.log('CLI smoke-test passed.');
+            } finally {
+              fs.rmSync(tmp, { recursive: true, force: true });
+            }
+          "

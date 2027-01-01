@@ -1,0 +1,18 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "Context Buddy",
+  "description": "Live 4-level Context Memory Usage sidecar featuring Happy the tabby cat (11 animations scaling every 10%) reading transcript.jsonl read-only.",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "Context Buddy",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "Context Buddy"
+      }
+    ]
+  }
+}
